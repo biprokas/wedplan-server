@@ -22,28 +22,41 @@ const createCheckoutSession = async (req, res) => {
       });
     }
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
+    
+const session = await stripe.checkout.sessions.create({
+  mode: "subscription",
 
-      line_items: [
-        {
-          price_data: {
-            currency: "usd",
-            product_data: {
-              name: "WedPlan Premium",
-              description: "Unlimited active wedding services",
-            },
-            unit_amount: 1999,
-          },
-          quantity: 1,
+  line_items: [
+    {
+      price_data: {
+        currency: "usd",
+        product_data: {
+          name: "WedPlan Premium",
+          description: "Unlimited active wedding services",
         },
-      ],
-      metadata: {
-        vendorId: req.user.id,
+        unit_amount: 1999,
+        recurring: {
+          interval: "month",
+        },
       },
-      success_url: `${process.env.CLIENT_URL}/dashboard/vendor/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.CLIENT_URL}/dashboard/vendor/payment-cancel`,
-    });
+      quantity: 1,
+    },
+  ],
+
+  metadata: {
+    vendorId: req.user.id,
+  },
+
+  subscription_data: {
+    metadata: {
+      vendorId: req.user.id,
+    },
+  },
+
+  success_url: `${process.env.CLIENT_URL}/dashboard/vendor/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+  cancel_url: `${process.env.CLIENT_URL}/dashboard/vendor/payment-cancel`,
+});
+
 
     res.status(200).json({
       url: session.url,
