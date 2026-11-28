@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 const paymentRoutes = require("./routes/paymentRoutes");
 const vendorRoutes = require("./routes/vendorRoutes");
@@ -18,7 +17,7 @@ app.use(
   cors({
     origin: process.env.CLIENT_URL,
     credentials: true,
-  })
+  }),
 );
 
 // Stripe webhook must receive the raw request body
@@ -65,7 +64,7 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   await connectDB();
 
-  app.listen(PORT, () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`WedPlan server running on port ${PORT}`);
   });
 };
